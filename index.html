@@ -640,7 +640,13 @@ const colRef = collection(db, "items");
 const fmt = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
 
 onSnapshot(colRef, snapshot => {
-  const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  const items = snapshot.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => {
+      const pendA = Math.max(0, (a.total || 0) - (a.paid || 0));
+      const pendB = Math.max(0, (b.total || 0) - (b.paid || 0));
+      return pendB - pendA;
+    });
   render(items);
 });
 
